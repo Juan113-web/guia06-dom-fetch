@@ -1,5 +1,5 @@
 "use strict";
-// PARTE 1 · Validación de formulario en tiempo real (Sesión 12: DOM y eventos)
+// PARTE 1 · Validación de formulario en tiempo real (DOM y eventos)
 
 // Cada regla devuelve un mensaje de error, o "" si el valor está bien.
 const reglas = {
@@ -42,7 +42,7 @@ function validarCampo(input) {
 
 inputs.forEach((input) => {
   input.addEventListener("input", () => { resultadoForm.textContent = ""; validarCampo(input); }); // mientras escribe
-  input.addEventListener("blur", () => validarCampo(input));  // al salir del campo (detecta vacíos)
+  input.addEventListener("blur", () => { if (input.value) validarCampo(input); });                 // al salir del campo
 });
 
 formViajero.addEventListener("submit", (e) => {
@@ -51,7 +51,13 @@ formViajero.addEventListener("submit", (e) => {
   const primerError = inputs[resultados.indexOf(false)];
   if (primerError) { primerError.focus(); return; }
 
-  resultadoForm.textContent = `¡Listo, ${inputs[0].value.trim()}! Tu tarjeta quedó guardada.`;
-  formViajero.reset();
-  inputs.forEach((i) => { i.classList.remove("valido", "invalido"); i.removeAttribute("aria-invalid"); });
+  const viajero = {
+    nombre: inputs[0].value.trim(),
+    correo: inputs[1].value.trim(),
+    edad: Number(inputs[2].value),
+  };
+  resultadoForm.textContent = `✓ ¡Listo, ${viajero.nombre}! Tu tarjeta quedó guardada.`;
+
+  // Avisamos al resto de la página (pase.js escucha este evento)
+  document.dispatchEvent(new CustomEvent("viajero-listo", { detail: viajero }));
 });
